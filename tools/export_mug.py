@@ -7,13 +7,31 @@ MIT License, Ahmet Tasdemir.
 import base64
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE = ROOT / "tools" / "export-mug.html"
 OUT = ROOT / "assets" / "mug.glb"
-CHROME = os.environ.get("CHROME", r"C:\Program Files\Google\Chrome\Application\chrome.exe")
+
+
+def find_chrome():
+    if os.environ.get("CHROME"):
+        return os.environ["CHROME"]
+    for candidate in (
+        "google-chrome", "chromium", "chromium-browser",
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "/Applications/Chromium.app/Contents/MacOS/Chromium",
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    ):
+        executable = shutil.which(candidate)
+        if executable:
+            return executable
+    sys.exit("Chrome or Chromium not found. Set CHROME to its executable path.")
+
+
+CHROME = find_chrome()
 
 cmd = [CHROME, "--headless=new", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
        "--virtual-time-budget=30000", "--dump-dom", PAGE.as_uri()]
